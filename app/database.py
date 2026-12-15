@@ -4,6 +4,10 @@ from sqlmodel import Session, SQLModel, create_engine, delete, select
 from app.models import Edge, MapData, Node
 
 
+class EdgeNotFoundError(Exception):
+    pass
+
+
 class MapRepository:
     def __init__(self, db_path: str = "data/routing.db") -> None:
         self.db_path = Path(db_path)
@@ -42,3 +46,18 @@ class MapRepository:
             node_count = session.exec(select(func.count()).select_from(Node)).one()
             edge_count = session.exec(select(func.count()).select_from(Edge)).one()
         return node_count, edge_count
+
+    def update_edge_traffic(self, from_node: str, to_node: str, traffic_factor: float) -> Edge:
+        if isinstance(traffic_factor, bool) or not isinstance(traffic_factor, (int, float)) or traffic_factor < 1:
+            raise ValueError("trafficFactor must be a number >= 1.")
+
+        with Session(self.engine) as session:
+            edge = session.get(Edge, (from_node, to_node))
+            if edge is None:
+                raise EdgeNotFoundError(f"Edge '{from_node}' -> '{to_node}' not found.")
+
+            edge.traffic_factor = float(traffic_factor)
+            session.add(edge)
+            session.commit()
+            session.refresh(edge)
+            return edge
