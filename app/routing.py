@@ -153,3 +153,7 @@ class RoutingService:
 
         path.append(start_id)
         return path[::-1], total_distance, total_time
+
+    @property
+    def lock(self):
+        return self._lock

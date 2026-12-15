@@ -48,7 +48,7 @@ class RideSharingService:
         if req1.rider_id == req2.rider_id:
             return None
 
-        with self.routing_service._lock:
+        with self.routing_service.lock:
             try:
                 solo1 = self.routing_service.find_route_by_nodes(
                     req1.origin_node, req1.destination_node, OptimizeCriteria.TIME

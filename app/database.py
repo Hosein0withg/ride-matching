@@ -1,5 +1,9 @@
+from datetime import datetime
 from pathlib import Path
-from sqlalchemy import event, func
+from typing import Any, Mapping, Sequence
+from uuid import UUID
+
+from sqlalchemy import event, func, Column
 from sqlmodel import Session, SQLModel, create_engine, delete, select
 from app.models import Edge, MapData, Node
 
@@ -41,7 +45,9 @@ class MapRepository:
             edges = list(session.exec(select(Edge)).all())
         return MapData(nodes=nodes, edges=edges)
 
-    def get_counts(self) -> tuple[int, int]:
+    def get_counts(self) -> tuple[
+        Column[Any] | Sequence[Any] | Mapping[Any, Any] | UUID | datetime | float | int | bool | bytes | str | None,
+        Column[Any] | Sequence[Any] | Mapping[Any, Any] | UUID | datetime | float | int | bool | bytes | str | None]:
         with Session(self.engine) as session:
             node_count = session.exec(select(func.count()).select_from(Node)).one()
             edge_count = session.exec(select(func.count()).select_from(Edge)).one()

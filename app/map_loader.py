@@ -1,5 +1,11 @@
 import json
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Mapping, Sequence
+from uuid import UUID
+
+from sqlalchemy import Column
+
 from app.database import MapRepository
 from app.validates import MapValidationError, MapValidator
 
@@ -9,7 +15,8 @@ class MapLoaderService:
         self.validator = validator
         self.repository = repository
 
-    def import_from_file(self, file_path: str) -> dict[str, int]:
+    def import_from_file(self, file_path: str) -> dict[str, Column[Any] | Sequence[Any] | Mapping[
+        Any, Any] | UUID | datetime | float | int | bool | bytes | str | None]:
         path = Path(file_path)
         if not path.is_file():
             raise FileNotFoundError(f"Map file not found: {file_path}")
